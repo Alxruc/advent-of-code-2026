@@ -39,6 +39,8 @@ read_file_convert_to_array :: proc(filepath : string, allocator := context.alloc
 check_for_squares :: proc(forest : [dynamic]bool, curr_h : int, curr_w : int, height : int, width : int) -> int {
     count : int = 0
 
+    // iterate until we find a second tree in that line
+    // then look below both the first and second tree (equal distance)
     for r in curr_w+1..<width {
         if forest[curr_h*height + r] {
             dist := r-curr_w
@@ -105,9 +107,7 @@ count_squares :: proc(forest : [dynamic]bool, with_rotation := false) -> int {
     count : int = 0
 
     // iterate until we find a tree
-    // then iterate from there until we find a second in the same line (distance X if found)
-    // then check X below and X over + X below to see if there are trees there
-    // if yes -> square
+    // then iterate from there depending on the method
     for h in 0..<height {
         for w in 0..<width {
             if forest[h * height + w] {
