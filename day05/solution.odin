@@ -4,6 +4,7 @@ import "core:os"
 import "core:strings"
 import "core:fmt"
 import "core:strconv"
+import "core:container/queue"
  
 
 // thought process:
@@ -16,6 +17,9 @@ import "core:strconv"
 // always has to be [A] or [0->B] and that the second button can also
 // never be [bksp]. also if we choose to do nothing on the second option
 // then the program ends eliminating the option choosing of the third turn
+
+// for part 2:
+// BFS all possibilities
 
 
 void :: struct{}
@@ -126,6 +130,43 @@ sum_distinct_microwave_programs :: proc(sequence: string) -> int {
     return sum
 }
 
+sum_all_possibilities :: proc(sequence: string) -> int {
+    int_set : map[int]void
+    no_right, alloc1 := strings.replace_all(sequence, "]", "")
+    defer if alloc1 { delete(no_right) }
+
+    clean, alloc2 := strings.replace_all(no_right, "[", "")
+    defer if alloc2 { delete(clean) }
+
+    steps, err := strings.split(clean, " ")
+    if err != nil {
+        return -1
+    }
+    defer delete(steps)
+
+    // BFS
+    q: queue.Queue(int)
+	queue.init(&q)
+    int_set[0] = {}
+    queue.push_back(&q, 0)
+    for queue.len(q) != 0 {
+        v : int = queue.pop_front(&q)
+        for s := 0; s < len(steps); s += 1 {
+            next_number : int = execute_program(v, steps[s])
+            if next_number not_in int_set && next_number < 10_000 {
+                int_set[next_number] = {}
+                queue.push_back(&q, next_number)
+            }
+        }
+    }
+
+    sum : int
+    for num in int_set {
+        sum += num
+    }
+    return sum
+}
+
 main :: proc() {
     FILEPATH :: "./input"
     data, err := os.read_entire_file(FILEPATH, context.allocator)
@@ -138,5 +179,9 @@ main :: proc() {
 
     count := sum_distinct_microwave_programs(sequence)
 
-    fmt.println("Number of distinct numbers reachable:", count)
+    fmt.println("Sum of distinct numbers reachable in 3 steps:", count)
+
+    count = sum_all_possibilities(sequence)
+
+    fmt.println("Sum of distinct numbers (4 digits or less) reachable in infinite steps:", count)
 }
